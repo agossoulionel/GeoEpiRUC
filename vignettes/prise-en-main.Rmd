@@ -1,0 +1,139 @@
+---
+title: "Prise en main de GeoEpiRUC"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Prise en main de GeoEpiRUC}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 4.5,
+                      dpi = 96, warning = FALSE, message = FALSE)
+```
+
+Ce guide présente une analyse spatiale complète avec GeoEpiRUC, de l'import des données à la modélisation bayésienne. Toutes les étapes peuvent aussi être faites sans code dans l'application :
+
+```{r, eval = FALSE}
+GeoEpiRUC::lancer_geoepi()
+```
+
+L'exemple utilise un jeu de données de référence de la cartographie des maladies, fourni avec le package sf : les cas de mort subite du nourrisson (SIDS) et les naissances dans les 100 comtés de Caroline du Nord, de 1974 à 1978. La démarche est la même pour des communes, des districts sanitaires ou des régions de n'importe quel pays.
+
+## 1. Importer la carte et les données
+
+```{r}
+library(GeoEpiRUC)
+carte <- ge_lire_carte(system.file("shape/nc.shp", package = "sf"))
+nrow(carte)
+```
+
+Pour travailler sur un pays, les limites administratives se téléchargent directement depuis GADM :
+
+```{r, eval = FALSE}
+communes <- ge_gadm("BEN", niveau = 2)       # 77 communes du Bénin
+regions  <- ge_gadm("SEN", niveau = 1)       # 14 régions du Sénégal
+ge_modele_saisie(communes, periodes = 2023:2025, fichier = "a_remplir.csv")
+donnees  <- ge_lire_donnees("a_remplir.csv") # après saisie
+```
+
+## 2. Joindre les données et calculer les indicateurs
+
+Ici, les cas et les naissances sont déjà dans la carte. `ge_joindre()` calcule le taux, les cas attendus, le ratio standardisé d'incidence (SIR) avec son intervalle de confiance exact, et un premier lissage par Bayes empirique.
+
+```{r}
+base <- ge_joindre(carte, NULL, id_carte = "FIPSNO", nom_carte = "NAME",
+                   cas = "SID74", population = "BIR74", autres = "NWBIR74",
+                   multiplicateur = 1000)
+head(sf::st_drop_geometry(base)[, c("nom", "cas", "population", "taux", "sir", "sir_bas", "sir_haut")])
+```
+
+Avec un tableau séparé, il suffit d'indiquer la colonne identifiant du tableau (`id_donnees`), la période (`temps`, `periode`) et, si les données sont par groupe d'âge, la colonne de strates pour une standardisation indirecte (`strates`). L'option `jointure_par_nom = TRUE` permet de joindre sur les noms de lieux sans tenir compte des majuscules ni des accents.
+
+## 3. Cartographier
+
+```{r}
+ge_carte_statique(base, "taux", methode = "fisher", palette = "YlOrRd",
+                  titre = "Mort subite du nourrisson pour 1 000 naissances",
+                  sous_titre = "Caroline du Nord, 1974-1978", source = "sf::nc")
+```
+
+Pour le SIR, les classes sont centrées sur 1 :
+
+```{r}
+ge_carte_statique(base, "sir", methode = "rr", palette = "RdYlBu (inversée)",
+                  titre = "Ratio standardisé d'incidence")
+```
+
+La version interactive (zoom, infobulles) s'obtient avec `ge_carte(base, "sir", methode = "rr", palette = "RdYlBu (inversée)")`. Pour enregistrer une carte en haute résolution : `ggplot2::ggsave("carte.png", width = 10, height = 8, dpi = 300)`.
+
+## 4. Autocorrélation spatiale
+
+```{r}
+v <- ge_voisinage(base, "queen")
+v
+ge_moran(base$taux, v)
+```
+
+L'indice de Moran est positif et significatif : les comtés à taux élevés ont tendance à être voisins. Les indicateurs locaux localisent ces agrégats.
+
+```{r}
+lisa <- ge_lisa(base$taux, v, ajustement = "fdr")
+table(lisa$type)
+ge_carte_statique(base, classes = lisa$type, couleurs = ge_couleurs_lisa,
+                  titre = "Agrégats LISA (correction FDR)")
+ge_diagramme_moran(lisa, ge_moran(base$taux, v)$I)
+```
+
+Les points chauds de Getis-Ord :
+
+```{r}
+gi <- ge_getis(base$taux, v)
+table(gi$classe)
+```
+
+## 5. Détection d'agrégats par balayage de Kulldorff
+
+```{r}
+scan <- ge_scan_kulldorff(base, nsim = 199)
+scan
+base$agregat <- ifelse(is.na(scan$zone_agregat), "Hors agrégat", paste("Agrégat", scan$zone_agregat))
+```
+
+## 6. Lissage bayésien et probabilité de dépassement
+
+Le Bayes empirique est calculé automatiquement (`rr_eb`, `prob_eb`). Il réduit les SIR extrêmes des petites populations :
+
+```{r}
+summary(base$sir)
+summary(base$rr_eb)
+ge_carte_statique(base, "prob_eb", methode = "prob", palette = "YlOrRd",
+                  titre = "Probabilité que le risque relatif dépasse 1")
+```
+
+Le modèle hiérarchique BYM2 tient compte du voisinage et accepte des covariables (package INLA nécessaire) :
+
+```{r, eval = ge_inla_disponible()}
+modele <- ge_bym2(base, v, covariables = "NWBIR74")
+modele$effets_fixes
+base$prob_bym2 <- modele$prob_depasse
+sum(base$prob_bym2 > 0.95)
+```
+
+## 7. Points GPS et densité
+
+```{r}
+set.seed(1)
+pts <- ge_points(data.frame(lon = rnorm(300, -78.6, 0.3), lat = rnorm(300, 35.8, 0.2)), "lon", "lat")
+densite <- ge_densite(pts)
+attr(densite, "bande_km")
+compte <- ge_compter_points(pts, carte, "FIPSNO")
+head(compte[compte$n_points > 0, ])
+```
+
+## 8. Exporter
+
+```{r, eval = FALSE}
+ge_exporter(base, "resultats.gpkg")   # couche SIG pour QGIS ou ArcGIS
+write.csv2(sf::st_drop_geometry(base), "resultats.csv", row.names = FALSE)
+```

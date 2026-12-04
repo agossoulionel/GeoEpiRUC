@@ -1,0 +1,54 @@
+Package: GeoEpiRUC
+Type: Package
+Title: Analyse Spatiale et Cartographie Sanitaire sans Code
+Version: 1.1.0
+Authors@R: c(
+    person("Mahukpégo Lionel", "AGOSSOU", email = "agolionel10@gmail.com",
+           role = c("aut", "cre")),
+    person("R Users Community", role = "cph"))
+Description: Outils pour l'analyse spatiale de données agrégées par zone et de
+    données ponctuelles : import de cartes et de données, jointure, calcul des
+    taux, cas attendus et ratios standardisés d'incidence, cartes choroplèthes,
+    standardisation indirecte par strates, intervalles de confiance exacts,
+    autocorrélation spatiale (Moran global, LISA, Getis-Ord Gi*), balayage
+    spatial de Kulldorff, lissage
+    bayésien (Bayes empirique Poisson-Gamma, modèle BYM2 avec INLA),
+    probabilités de dépassement et densité par noyau. Les fonctions
+    s'utilisent dans un script R ou au travers d'une application Shiny en
+    français qui ne demande aucune ligne de code.
+License: GPL (>= 3)
+Encoding: UTF-8
+Language: fr
+Depends: R (>= 4.1.0)
+Imports:
+    sf,
+    spdep,
+    leaflet,
+    ggplot2,
+    classInt,
+    RColorBrewer,
+    readxl,
+    MASS,
+    terra,
+    htmltools,
+    rlang,
+    stats,
+    utils,
+    tools,
+    grDevices
+Suggests:
+    shiny,
+    bslib,
+    DT,
+    plotly,
+    markdown,
+    geodata,
+    haven,
+    INLA,
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+Additional_repositories: https://inla.r-inla-download.org/R/stable
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+RoxygenNote: 7.3.1
