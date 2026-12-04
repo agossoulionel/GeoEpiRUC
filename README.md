@@ -23,14 +23,14 @@ GeoEpiRUC est un package R de la **R Users Community**. Il réunit, dans des fon
 ```r
 # 1. Le package
 install.packages("remotes")
-remotes::install_github("OWNER/GeoEpiRUC", dependencies = TRUE, build_vignettes = TRUE)
+remotes::install_github("agossoulionel/GeoEpiRUC", dependencies = TRUE, build_vignettes = TRUE)
 
 # 2. Facultatif : INLA, pour le modèle bayésien BYM2
 install.packages("INLA", repos = c(getOption("repos"),
                  INLA = "https://inla.r-inla-download.org/R/stable"), type = "binary")
 ```
 
-Sous Windows, si l'installation depuis GitHub échoue, téléchargez le fichier `GeoEpiRUC_1.1.0.tar.gz` dans la rubrique *Releases* puis :
+Sans accès à GitHub, avec le fichier `GeoEpiRUC_1.1.0.tar.gz` fourni par la R Users Community :
 
 ```r
 install.packages("GeoEpiRUC_1.1.0.tar.gz", repos = NULL, type = "source")
