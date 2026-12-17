@@ -100,11 +100,9 @@ ge_libelles <- c(cas = "Cas", population = "Population", taux = "Taux brut",
 #' @param infobulle Variables affichées au survol.
 #' @return Objet `leaflet`.
 #' @examples
-#' \dontrun{
 #' nc <- ge_lire_carte(system.file("shape/nc.shp", package = "sf"))
 #' base <- ge_joindre(nc, NULL, "FIPSNO", nom_carte = "NAME", cas = "SID74", population = "BIR74")
-#' ge_carte(base, "sir", methode = "rr", palette = "RdYlBu (inversée)")
-#' }
+#' carte <- ge_carte(base, "sir", methode = "rr", palette = "YlOrRd", fond = "aucun")
 #' @export
 ge_carte <- function(base, variable, methode = "quantile", n = 5, palette = "YlOrRd",
                      titre = .libelle(variable), fond = "Esri.WorldGrayCanvas",

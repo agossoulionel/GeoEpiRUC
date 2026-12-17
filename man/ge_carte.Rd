@@ -37,9 +37,7 @@ Objet `leaflet`.
 Carte choroplèthe interactive
 }
 \examples{
-\dontrun{
 nc <- ge_lire_carte(system.file("shape/nc.shp", package = "sf"))
 base <- ge_joindre(nc, NULL, "FIPSNO", nom_carte = "NAME", cas = "SID74", population = "BIR74")
-ge_carte(base, "sir", methode = "rr", palette = "RdYlBu (inversée)")
-}
+carte <- ge_carte(base, "sir", methode = "rr", palette = "YlOrRd", fond = "aucun")
 }

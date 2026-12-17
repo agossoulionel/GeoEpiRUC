@@ -24,7 +24,8 @@ quel pays (nécessite le package geodata et une connexion internet).
 Les fichiers sont gardés en cache dans `dossier`.
 }
 \examples{
-\dontrun{
-benin <- ge_gadm("BEN", niveau = 2)
+# Téléchargement depuis internet : exemple lancé seulement en session interactive
+if (interactive()) {
+  benin <- ge_gadm("BEN", niveau = 1, dossier = tempdir())
 }
 }

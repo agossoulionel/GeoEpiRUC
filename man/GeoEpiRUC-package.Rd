@@ -16,6 +16,15 @@ Le package propose deux façons de travailler :
   \item sans code, dans l'application : [lancer_geoepi()].
 }
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/agossoulionel/GeoEpiRUC}
+  \item \url{https://agossoulionel.r-universe.dev}
+  \item Report bugs at \url{https://github.com/agossoulionel/GeoEpiRUC/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Mahukpégo Lionel AGOSSOU \email{agolionel10@gmail.com}
 

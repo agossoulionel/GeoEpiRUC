@@ -1,24 +1,29 @@
 Package: GeoEpiRUC
 Type: Package
-Title: Analyse Spatiale et Cartographie Sanitaire sans Code
+Title: Spatial Epidemiology and Disease Mapping Without Code
 Version: 1.1.1
 Authors@R: c(
     person("Mahukpégo Lionel", "AGOSSOU", email = "agolionel10@gmail.com",
            role = c("aut", "cre")),
     person("R Users Community", role = "cph"))
-Description: Outils pour l'analyse spatiale de données agrégées par zone et de
-    données ponctuelles : import de cartes et de données, jointure, calcul des
-    taux, cas attendus et ratios standardisés d'incidence, cartes choroplèthes,
-    standardisation indirecte par strates, intervalles de confiance exacts,
-    autocorrélation spatiale (Moran global, LISA, Getis-Ord Gi*), balayage
-    spatial de Kulldorff, lissage
-    bayésien (Bayes empirique Poisson-Gamma, modèle BYM2 avec INLA),
-    probabilités de dépassement et densité par noyau. Les fonctions
-    s'utilisent dans un script R ou au travers d'une application Shiny en
-    français qui ne demande aucune ligne de code.
+Description: Tools for the spatial analysis of area-level health data and
+    geolocated cases: import of maps (shapefile, 'GeoJSON', 'GeoPackage',
+    'GADM' boundaries) and data tables, joining by code or by place name,
+    crude rates, expected counts with indirect standardisation, standardised
+    incidence ratios with exact confidence intervals, choropleth maps, global
+    and local spatial autocorrelation (Moran, LISA, Getis-Ord Gi*), the
+    Kulldorff spatial scan statistic (Kulldorff, 1997)
+    <doi:10.1080/03610929708831995>, empirical Bayes smoothing (Clayton and
+    Kaldor, 1987) <doi:10.2307/2532003>, the 'BYM2' model fitted with 'INLA'
+    (Riebler et al., 2016) <doi:10.1177/0962280216660421>, exceedance
+    probabilities and kernel density of points. Every function can be used
+    in an R script, and a French-language 'Shiny' application runs the whole
+    analysis without code and generates the equivalent commented R script.
 License: GPL (>= 3)
 Encoding: UTF-8
 Language: fr
+URL: https://github.com/agossoulionel/GeoEpiRUC, https://agossoulionel.r-universe.dev
+BugReports: https://github.com/agossoulionel/GeoEpiRUC/issues
 Depends: R (>= 4.1.0)
 Imports:
     sf,

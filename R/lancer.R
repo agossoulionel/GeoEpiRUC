@@ -8,8 +8,8 @@
 #'   panneau Viewer de Positron ou RStudio (`FALSE`).
 #' @param port Port local (choisi automatiquement par défaut).
 #' @examples
-#' \dontrun{
-#' GeoEpiRUC::lancer_geoepi()
+#' if (interactive()) {
+#'   lancer_geoepi()
 #' }
 #' @export
 lancer_geoepi <- function(navigateur = TRUE, port = NULL) {

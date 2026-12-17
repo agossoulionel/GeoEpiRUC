@@ -108,8 +108,9 @@ ge_lire_donnees <- function(chemin, nom = basename(chemin), feuille = 1) {
 #' @return Objet `sf` avec les colonnes `id` (code GADM), `nom` et les noms
 #'   des niveaux supérieurs.
 #' @examples
-#' \dontrun{
-#' benin <- ge_gadm("BEN", niveau = 2)
+#' # Téléchargement depuis internet : exemple lancé seulement en session interactive
+#' if (interactive()) {
+#'   benin <- ge_gadm("BEN", niveau = 1, dossier = tempdir())
 #' }
 #' @export
 ge_gadm <- function(pays, niveau = 1, dossier = tools::R_user_dir("GeoEpiRUC", "cache")) {

@@ -18,7 +18,7 @@ code : import des données, cartes, autocorrélation spatiale, lissage
 bayésien et densité de points.
 }
 \examples{
-\dontrun{
-GeoEpiRUC::lancer_geoepi()
+if (interactive()) {
+  lancer_geoepi()
 }
 }
