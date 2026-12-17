@@ -1,7 +1,7 @@
 Package: GeoEpiRUC
 Type: Package
 Title: Analyse Spatiale et Cartographie Sanitaire sans Code
-Version: 1.1.0
+Version: 1.1.1
 Authors@R: c(
     person("Mahukpégo Lionel", "AGOSSOU", email = "agolionel10@gmail.com",
            role = c("aut", "cre")),
@@ -35,14 +35,14 @@ Imports:
     stats,
     utils,
     tools,
-    grDevices
-Suggests:
+    grDevices,
     shiny,
     bslib,
     DT,
     plotly,
     markdown,
-    geodata,
+    geodata
+Suggests:
     haven,
     INLA,
     testthat (>= 3.0.0),

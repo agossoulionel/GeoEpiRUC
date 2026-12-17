@@ -11,3 +11,10 @@
 #' }
 #' @keywords internal
 "_PACKAGE"
+
+# Packages utilisés par l'application Shiny (inst/app). Les référencer ici
+# garantit qu'ils sont installés avec GeoEpiRUC.
+.paquets_application <- function() {
+  list(shiny::runApp, bslib::page_navbar, DT::datatable, plotly::ggplotly,
+       markdown::markdownToHTML)
+}

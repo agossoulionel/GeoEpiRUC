@@ -20,20 +20,26 @@ GeoEpiRUC est un package R de la **R Users Community**. Il réunit, dans des fon
 
 ## Installation
 
-```r
-# 1. Le package
-install.packages("remotes")
-remotes::install_github("agossoulionel/GeoEpiRUC", dependencies = TRUE, build_vignettes = TRUE)
+Méthode recommandée, depuis R-universe (versions déjà compilées, sans Rtools) :
 
-# 2. Facultatif : INLA, pour le modèle bayésien BYM2
-install.packages("INLA", repos = c(getOption("repos"),
-                 INLA = "https://inla.r-inla-download.org/R/stable"), type = "binary")
+```r
+install.packages("GeoEpiRUC",
+  repos = c("https://agossoulionel.r-universe.dev",
+            "https://cloud.r-project.org"))
 ```
 
-Sans accès à GitHub, avec le fichier `GeoEpiRUC_1.1.0.tar.gz` fourni par la R Users Community :
+Autre méthode, depuis GitHub (Rtools nécessaire sous Windows) :
 
 ```r
-install.packages("GeoEpiRUC_1.1.0.tar.gz", repos = NULL, type = "source")
+install.packages("remotes")
+remotes::install_github("agossoulionel/GeoEpiRUC", dependencies = TRUE, build_vignettes = TRUE)
+```
+
+Facultatif, INLA pour le modèle bayésien BYM2 :
+
+```r
+install.packages("INLA", repos = c(getOption("repos"),
+                 INLA = "https://inla.r-inla-download.org/R/stable"), type = "binary")
 ```
 
 ## Utilisation sans code
@@ -43,6 +49,8 @@ GeoEpiRUC::lancer_geoepi()
 ```
 
 L'application s'ouvre dans le navigateur : préparation des données en trois étapes, évolution dans le temps, cartes, autocorrélation et balayage de Kulldorff, modélisation bayésienne, points et densité, guide des méthodes.
+
+L'onglet **Code R** affiche, au fur et à mesure, le code R commenté qui refait exactement l'analyse faite à la souris : on le copie ou on le télécharge en script `.R`. Chaque onglet a aussi un bouton **Code R de cette étape**.
 
 ## Utilisation dans un script
 

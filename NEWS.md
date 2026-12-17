@@ -1,3 +1,15 @@
+# GeoEpiRUC 1.1.1
+
+* Nouvel onglet **Code R** dans l'application : chaque action (import de la
+  carte et des données, jointure, cartes, évolution, autocorrélation,
+  Kulldorff, modèles bayésiens, points GPS, exports) produit le code R
+  équivalent, commenté, à copier ou à télécharger en script `.R`.
+* Bouton **Code R de cette étape** dans chaque onglet.
+* Les packages de l'application (shiny, bslib, DT, plotly, markdown) et
+  geodata sont maintenant installés avec GeoEpiRUC : la liste de tous les
+  pays GADM est disponible dès l'installation.
+* Message clair si geodata manque, au lieu d'une liste réduite au Bénin.
+
 # GeoEpiRUC 1.1.0
 
 * Standardisation indirecte par strates (âge, sexe) dans `ge_joindre()`.

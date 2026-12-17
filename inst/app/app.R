@@ -33,10 +33,16 @@ css <- "
 .pied { font-size: .8rem; color: #6c757d; text-align: center; padding: .5rem; }
 "
 
+source("code_r.R", encoding = "UTF-8", local = TRUE)
+
+geodata_ok <- requireNamespace("geodata", quietly = TRUE)
 pays_choix <- tryCatch({
   p <- GeoEpiRUC::ge_pays()
   stats::setNames(p$ISO3, paste0(p$NAME, " (", p$ISO3, ")"))
 }, error = function(e) c("Bénin (BEN)" = "BEN"))
+
+bouton_code <- function(id) actionButton(id, "Code R de cette étape", icon = icon("code"),
+                                         class = "btn-sm btn-outline-secondary w-100 mt-2")
 
 # ============================================================
 # Interface
@@ -48,7 +54,7 @@ ui <- page_navbar(
   theme = theme_ruc,
   fillable = FALSE,
   header = tags$style(HTML(css)),
-  footer = div(class = "pied", "GeoEpi RUC 1.1 | Analyse spatiale et cartographie sanitaire | R Users Community"),
+  footer = div(class = "pied", "GeoEpi RUC 1.1.1 | Analyse spatiale et cartographie sanitaire | R Users Community"),
   sidebar = sidebar(
     width = 290, open = "desktop",
     title = "Réglages généraux",
@@ -79,6 +85,9 @@ ui <- page_navbar(
                     placeholder = ".shp + .shx + .dbf + .prj, .zip, .geojson, .gpkg"),
           aide("Pour un shapefile, sélectionnez ensemble les fichiers .shp, .shx, .dbf et .prj.")),
         conditionalPanel("input.carte_source == 'gadm'",
+          if (!geodata_ok) div(class = "alert alert-warning small",
+            tags$b("Le package geodata n'est pas installé : "), "seul le Bénin est proposé et le téléchargement échouera. ",
+            "Fermez l'application, exécutez ", tags$code('install.packages("geodata")'), " puis relancez-la."),
           selectizeInput("gadm_pays", "Pays", choices = pays_choix, selected = "BEN"),
           selectInput("gadm_niveau", "Niveau administratif",
                       c("0 : pays" = 0, "1 : régions / départements" = 1,
@@ -123,7 +132,8 @@ ui <- page_navbar(
         selectizeInput("c_autres", "Autres indicateurs à analyser", NULL, multiple = TRUE,
                        options = list(placeholder = "Prévalence, couverture, revenu...")),
         aide("Les cas et la population permettent de calculer taux, SIR et lissage bayésien. Tout autre indicateur numérique peut être cartographié et analysé."),
-        actionButton("valider", "Valider et analyser", icon = icon("check"), class = "btn-primary w-100")
+        actionButton("valider", "Valider et analyser", icon = icon("check"), class = "btn-primary w-100"),
+        bouton_code("code_donnees")
       ),
       navset_card_tab(
         nav_panel("Aperçu de la carte", leafletOutput("carte_apercu", height = "560px")),
@@ -143,7 +153,8 @@ ui <- page_navbar(
         selectInput("ev_var", "Indicateur", NULL),
         selectizeInput("ev_zones", "Comparer des zones (6 au plus)", NULL, multiple = TRUE,
                        options = list(maxItems = 6)),
-        aide("Nécessite une colonne de période. Pour les cas, la courbe de l'ensemble est la somme des zones ; pour les autres indicateurs, la moyenne.")
+        aide("Nécessite une colonne de période. Pour les cas, la courbe de l'ensemble est la somme des zones ; pour les autres indicateurs, la moyenne."),
+        bouton_code("code_evol")
       ),
       div(
         card(card_header("Courbe dans le temps"), plotly::plotlyOutput("courbe", height = "380px")),
@@ -174,7 +185,8 @@ ui <- page_navbar(
         checkboxInput("ca_noms", "Afficher le nom des zones (export)", FALSE),
         downloadButton("dl_png", "Carte en image (PNG)", class = "btn-secondary w-100 mb-2"),
         downloadButton("dl_csv", "Résultats (CSV)", class = "btn-outline-primary w-100 mb-2"),
-        downloadButton("dl_gpkg", "Couche SIG (GeoPackage)", class = "btn-outline-primary w-100")
+        downloadButton("dl_gpkg", "Couche SIG (GeoPackage)", class = "btn-outline-primary w-100"),
+        bouton_code("code_cartes")
       ),
       div(
         card(full_screen = TRUE, card_header(textOutput("ca_titre_affiche")),
@@ -206,7 +218,8 @@ ui <- page_navbar(
         selectInput("au_ajust", "Correction des tests multiples",
                     c("Aucune" = "aucun", "FDR (Benjamini-Hochberg)" = "fdr",
                       "Bonferroni" = "bonferroni", "Holm" = "holm")),
-        actionButton("au_go", "Calculer", icon = icon("play"), class = "btn-primary w-100")
+        actionButton("au_go", "Calculer", icon = icon("play"), class = "btn-primary w-100"),
+        bouton_code("code_auto")
       ),
       navset_card_tab(
         full_screen = TRUE,
@@ -250,7 +263,8 @@ ui <- page_navbar(
           selectizeInput("ba_cov", "Covariables (facultatif)", NULL, multiple = TRUE),
           aide("Les covariables numériques sont centrées réduites : le RR s'interprète pour une augmentation d'un écart-type.")),
         numericInput("ba_seuil", "Seuil de risque relatif", 1, min = 0.1, max = 5, step = 0.1),
-        actionButton("ba_go", "Ajuster le modèle", icon = icon("play"), class = "btn-primary w-100")
+        actionButton("ba_go", "Ajuster le modèle", icon = icon("play"), class = "btn-primary w-100"),
+        bouton_code("code_bayes")
       ),
       navset_card_tab(
         full_screen = TRUE,
@@ -285,9 +299,29 @@ ui <- page_navbar(
         checkboxInput("pt_dens", "Afficher la densité", TRUE),
         actionButton("pt_compter", "Compter les points par zone", icon = icon("layer-group"),
                      class = "btn-outline-primary w-100"),
-        aide("Le nombre de points par zone devient une variable (n_points) utilisable dans les cartes et l'autocorrélation.")
+        aide("Le nombre de points par zone devient une variable (n_points) utilisable dans les cartes et l'autocorrélation."),
+        bouton_code("code_pts")
       ),
       card(full_screen = TRUE, card_header("Carte des points"), leafletOutput("pt_carte", height = "600px"))
+    )
+  ),
+
+  # ---------------- Code R ----------------
+  nav_panel(
+    "Code R", value = "code", icon = icon("code"),
+    layout_columns(
+      col_widths = c(3, 9),
+      card(
+        card_header("Le script de votre analyse"),
+        aide("Chaque action faite dans l'application ajoute ici le code R équivalent, commenté. Copiez-le dans un script R (Positron ou RStudio) pour refaire exactement la même analyse."),
+        aide("Les fichiers importés apparaissent avec leur seul nom : remplacez-le par le chemin complet sur votre ordinateur."),
+        tags$button(id = "copier_tout", class = "btn btn-primary w-100 mb-2", icon("copy"), " Copier tout le code",
+                    onclick = "navigator.clipboard.writeText(document.getElementById('script_complet').innerText); this.innerHTML = 'Code copié';"),
+        downloadButton("dl_script", "Télécharger le script (.R)", class = "btn-outline-primary w-100")
+      ),
+      card(full_screen = TRUE, card_header("Script R complet"),
+           tags$pre(id = "script_complet", style = "white-space: pre-wrap; font-size: 0.85rem; max-height: 75vh; overflow-y: auto;",
+                    textOutput("script", inline = TRUE)))
     )
   ),
 
@@ -302,7 +336,10 @@ ui <- page_navbar(
 server <- function(input, output, session) {
 
   rv <- reactiveValues(carte = NULL, donnees = NULL, config = NULL, titre = NULL,
-                       auto = NULL, bayes = NULL, scan = NULL, n_points = NULL)
+                       auto = NULL, bayes = NULL, scan = NULL, n_points = NULL,
+                       carte_info = NULL, source_donnees = NULL, fichier_donnees = NULL,
+                       p_auto = NULL, p_scan = NULL, p_bayes = NULL, p_compte = FALSE)
+  carte_info <- reactiveVal(NULL)
 
   erreur <- function(e) {
     showNotification(conditionMessage(e), type = "error", duration = 12)
@@ -314,15 +351,18 @@ server <- function(input, output, session) {
 
   observeEvent(input$f_carte, {
     carte_brute(tryCatch(ge_lire_carte(input$f_carte$datapath, input$f_carte$name), error = erreur))
+    carte_info(list(source = "fichier", fichiers = input$f_carte$name))
   })
   observeEvent(input$gadm_go, {
     carte_brute(tryCatch(withProgress(message = "Téléchargement des limites GADM...",
                                       ge_gadm(input$gadm_pays, as.integer(input$gadm_niveau))),
                          error = erreur))
+    carte_info(list(source = "gadm", pays = input$gadm_pays, niveau = as.integer(input$gadm_niveau)))
   })
   observeEvent(input$carte_source, {
     if (input$carte_source == "exemple") {
       carte_brute(ge_lire_carte(system.file("shape/nc.shp", package = "sf")))
+      carte_info(list(source = "exemple"))
       updateRadioButtons(session, "donnees_source", selected = "carte")
     } else carte_brute(NULL)
   })
@@ -404,6 +444,10 @@ server <- function(input, output, session) {
     }
     rv$carte <- carte_brute()
     rv$donnees <- d
+    rv$carte_info <- carte_info()
+    rv$source_donnees <- input$donnees_source
+    rv$fichier_donnees <- if (input$donnees_source == "tableau") input$f_donnees$name else NULL
+    rv$p_auto <- NULL; rv$p_scan <- NULL; rv$p_bayes <- NULL; rv$p_compte <- FALSE
     rv$config <- cfg
     rv$n_points <- NULL
     rv$titre <- switch(input$carte_source, exemple = "Exemple : Caroline du Nord",
@@ -651,6 +695,8 @@ server <- function(input, output, session) {
       v <- ge_voisinage(b, input$au_vois, k = input$au_k, distance_km = input$au_dist)
       x <- b[[input$au_var]]
       a <- as.numeric(input$au_alpha)
+      rv$p_auto <- list(var = input$au_var, vois = input$au_vois, k = input$au_k, dist = input$au_dist,
+                        nsim = as.numeric(input$au_nsim), alpha = a, perm = input$au_perm, ajust = input$au_ajust)
       list(v = v, x = x, var = input$au_var,
            moran = ge_moran(x, v, as.numeric(input$au_nsim), a),
            lisa = suppressWarnings(ge_lisa(x, v, a, input$au_perm, as.numeric(input$au_nsim), input$au_ajust)),
@@ -719,6 +765,7 @@ server <- function(input, output, session) {
                                      ge_scan_kulldorff(base(), part_max = input$sc_part / 100,
                                                        nsim = as.numeric(input$sc_nsim))),
                         error = erreur)
+    if (!is.null(rv$scan)) rv$p_scan <- list(part = input$sc_part / 100, nsim = as.numeric(input$sc_nsim))
   })
   output$sc_tab <- renderTable({
     validate(need(rv$scan, "Cliquez sur Rechercher les agrégats."))
@@ -772,6 +819,7 @@ server <- function(input, output, session) {
       r$seuil <- input$ba_seuil
       r
     }), error = erreur)
+    if (!is.null(rv$bayes)) rv$p_bayes <- list(modele = input$ba_modele, cov = input$ba_cov, seuil = input$ba_seuil)
   })
 
   output$ba_sir <- renderLeaflet({
@@ -871,11 +919,63 @@ server <- function(input, output, session) {
     if (is.null(r)) "" else sprintf("Largeur de bande : %.1f km (écart-type du noyau).", attr(r, "bande_km"))
   })
 
+  # ---------- Code R ----------
+  periode_choisie <- reactive(if (is.null(input$periode) || input$periode == "Toutes") NULL else input$periode)
+  sections <- reactive({
+    ci <- rv$carte_info %||% carte_info()
+    src_don <- rv$source_donnees %||% input$donnees_source
+    fich_don <- rv$fichier_donnees %||% (if (identical(input$donnees_source, "tableau")) input$f_donnees$name)
+    list(
+      entete = code_entete(),
+      carte = if (!is.null(ci)) code_carte(ci$source, ci$fichiers, ci$pays, ci$niveau),
+      donnees = code_donnees(src_don, fich_don),
+      jointure = code_jointure(rv$config, periode_choisie(), as.numeric(input$multiplicateur), rv$source_donnees),
+      evolution = if (!is.null(rv$config)) code_evolution(rv$config, input$ev_var, as.numeric(input$multiplicateur)),
+      cartes = if (!is.null(rv$config)) code_carte_choro(input$ca_var, input$ca_methode, input$ca_n, input$ca_palette, input$fond,
+                                                        input$ca_titre, input$ca_source, input$ca_noms, input$periode),
+      auto = code_autocorrelation(rv$p_auto),
+      scan = code_kulldorff(rv$p_scan),
+      bayes = code_bayes(rv$p_bayes),
+      points = if (!is.null(input$f_points)) code_points(input$f_points$name, input$pt_lon, input$pt_lat, input$pt_h,
+                                                         rv$p_compte, rv$config$id_carte),
+      export = code_export(!is.null(rv$config))
+    )
+  })
+  script_complet <- reactive({
+    s <- Filter(Negate(is.null), sections())
+    paste(unlist(s), collapse = "\n")
+  })
+  output$script <- renderText(script_complet())
+  output$dl_script <- downloadHandler(
+    filename = function() paste0("analyse_geoepiruc_", format(Sys.Date(), "%Y%m%d"), ".R"),
+    content = function(f) writeLines(enc2utf8(script_complet()), f, useBytes = TRUE))
+
+  montrer_code <- function(titre, ...) {
+    txt <- paste(unlist(Filter(Negate(is.null), list(...))), collapse = "\n")
+    if (!nzchar(txt)) txt <- "# Faites d'abord cette étape dans l'application : le code apparaîtra ici."
+    showModal(modalDialog(
+      title = titre, size = "l", easyClose = TRUE,
+      tags$pre(id = "code_etape", style = "white-space: pre-wrap; font-size: 0.85rem; max-height: 60vh; overflow-y: auto;", txt),
+      footer = tagList(
+        tags$button(class = "btn btn-primary", icon("copy"), " Copier",
+                    onclick = "navigator.clipboard.writeText(document.getElementById('code_etape').innerText); this.innerHTML = 'Copié';"),
+        actionButton("voir_script", "Voir le script complet", class = "btn-outline-primary"),
+        modalButton("Fermer"))))
+  }
+  observeEvent(input$voir_script, { removeModal(); nav_select("navbar", "code") })
+  observeEvent(input$code_donnees, { s <- sections(); montrer_code("Code R : importer et joindre les données", s$entete, s$carte, s$donnees, s$jointure) })
+  observeEvent(input$code_evol, { montrer_code("Code R : évolution dans le temps", sections()$evolution) })
+  observeEvent(input$code_cartes, { montrer_code("Code R : cartes", sections()$cartes, sections()$export) })
+  observeEvent(input$code_auto, { s <- sections(); montrer_code("Code R : autocorrélation spatiale", s$auto, s$scan) })
+  observeEvent(input$code_bayes, { montrer_code("Code R : modélisation bayésienne", sections()$bayes) })
+  observeEvent(input$code_pts, { montrer_code("Code R : points et densité", sections()$points) })
+
   observeEvent(input$pt_compter, {
     if (is.null(rv$carte)) { showNotification("Validez d'abord une carte de zones dans l'onglet Données.", type = "warning"); return() }
     p <- pts(); req(p)
     rv$n_points <- tryCatch(ge_compter_points(p, rv$carte, rv$config$id_carte), error = erreur)
     if (!is.null(rv$n_points)) {
+      rv$p_compte <- TRUE
       showNotification(sprintf("%d points répartis dans les zones : la variable n_points est disponible.",
                                sum(rv$n_points$n_points)), type = "message")
       nav_select("navbar", "cartes")
